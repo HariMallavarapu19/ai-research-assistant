@@ -93,7 +93,18 @@ async def main():
 
     agent=create_agent(
         model=get_llm(),
-        tools=tools
+        tools=tools,
+        system_prompt="""
+You are a research agent.
+Before executing  a complex task:
+1.Break the task into clear steps.
+2.Identiy which tools are required.
+3.Execute the steps in order.
+4.Verify tool results.
+5.Provide a final answer based on verified results.
+
+Do not invent information.
+"""
     )
 
     response=await agent.ainvoke(
@@ -102,27 +113,16 @@ async def main():
             {
                 "role":"user",
 "content": """
-Find a GitHub repository named ai-research-assistant.
+Research the repository LangGraph.
 
-Search GitHub for the repository.
+Follow this plan:
+1. Search GitHub for the LangGraph repository.
+2. Verify the repository name and owner.
+3. Extract the description, language, URL and star count.
+4. Present the findings clearly.
 
-Before reporting any result, validate:
-1. The repository name must be exactly ai-research-assistant.
-2. The owner must be HariMallavarapu19.
-
-If the repository doesn't match both conditions,
-do not report it as the requested repository.
-
-Return:
-- Owner
-- Repository name
-- Description
-- Primary language
-- URL
-- Stars
-
-If you cannot verify the repository, clearly say so.
-"""            }
+Show your plan before executing the tools.
+"""         }
         ]
         }
     )
