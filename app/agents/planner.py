@@ -7,7 +7,7 @@ class PlanStep(BaseModel):
     step_title:str
     description:str
     status:Literal['pending','failed','completed']='pending'
-
+    result:str | None=None
 class AgentPlan(BaseModel):
     task:str
     steps:list[PlanStep]=Field(min_length=1)
@@ -26,6 +26,27 @@ Requirements:
 """
     )
 
+    return plan   
+
+
+def executor(plan:AgentPlan)->AgentPlan:
+
+    for step in plan.steps:
+        try:
+            ##Stimulate the execution 
+            #We integrate actual tools in a later practical.
+            step.result=f"Successfully executed:{step.description}"
+            step.status="completed"
+        except Exception as error:
+            step.status="failed"
+            step.resul=str(error)
+            break
+
     return plan
+
+
+
+
+
 
 
